@@ -1,0 +1,35 @@
+#!/usr/bin/env php
+<?php
+
+require __DIR__ . '/../vendor/autoload.php';
+
+use App\Services\StacheService;
+use Dotenv\Dotenv;
+
+// Load .env
+$dotenv = Dotenv::createImmutable(__DIR__ . '/../');
+$dotenv->safeLoad();
+
+$command = $argv[1] ?? null;
+
+if ($command === 'stache:refresh') {
+    $start = microtime(true);
+    
+    echo "Rebuilding Stache...\n";
+    
+    $stache = new StacheService(
+        __DIR__ . '/../content',
+        __DIR__ . '/../storage/cache/stache.php'
+    );
+    
+    $stache->rebuild();
+    
+    $duration = round(microtime(true) - $start, 4);
+    echo "Index rebuilt in {$duration}s.\n";
+    exit(0);
+}
+
+echo "Usage: php bin/console <command>\n";
+echo "Available commands:\n";
+echo "  stache:refresh  Rebuild the content cache\n";
+exit(1);
